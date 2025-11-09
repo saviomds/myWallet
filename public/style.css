@@ -1,0 +1,372 @@
+/* Body & Main Container */
+body {
+  font-family: "Poppins", sans-serif;
+  background: #f2f7f8;
+  margin: 0;
+  padding: 0;
+  color: #333;
+  display: flex;
+  justify-content: center;
+}
+
+.main-container {
+  margin: 30px;
+  width: 100%;
+  max-width: 1000px;
+  padding: 10px 0; /* breathing space top/bottom */
+}
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px; /* space below header */
+  gap: 20px;
+  position: relative;
+  top: 20px;
+  border: 1px solid #000000;
+  border-radius: 15px;
+  padding: 15px 25px;
+  background: #ffffff;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #00c896; /* subtle wallet accent */
+}
+
+.greeting {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+header h2 {
+  margin: 2px 0 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #006666;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.currency {
+  font-weight: 600;
+  padding: 8px 12px;
+  background: #00c896;
+  color: white;
+  border-radius: 8px;
+}
+
+.logout {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #ff7f50;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.logout:hover {
+  background: #ff6333;
+  transform: scale(1.05);
+}
+
+/* BALANCE CARD */
+.balance-section {
+  margin-bottom: 40px; /* space below balance card */
+}
+
+.balance-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #00c896, #007d66);
+  padding: 25px 30px;
+  border-radius: 25px;
+  color: white;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.balance-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+}
+
+.card-details {
+  margin-right: 20px;
+}
+
+.card-details h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.card-details p {
+  margin: 5px 0 0 0;
+  font-weight: 600;
+}
+
+.card-logo {
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+/* ACTION BUTTONS */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 40px; /* space below buttons */
+}
+
+.actions button {
+  background: #ff7f50;
+  color: white;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(255, 127, 80, 0.3);
+  transition: all 0.3s;
+}
+
+.actions button:hover {
+  background: #ff6333;
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(255, 99, 51, 0.4);
+}
+
+/* TRANSACTIONS */
+.transactions h3 {
+  margin-bottom: 15px;
+  color: #006666;
+}
+
+.transactions ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.transactions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 20px 25px;
+  margin-bottom: 20px; /* space between each transaction */
+  border-radius: 20px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  font-weight: 600;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.transactions li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+}
+
+.transactions li .amount.income {
+  color: #00c896;
+}
+
+.transactions li.expense .amount {
+  color: #ff4d4d;
+}
+
+/* BILL ITEMS - if added later */
+.bill-page {
+  margin-top: 20px;
+}
+.bill-items {
+  background: #ffffff;
+  border-radius: 25px;
+  padding: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  margin-bottom: 40px; /* spacing from other sections */
+}
+
+.bill-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+
+.bill-item:last-child {
+  border-bottom: none;
+}
+
+.bill-summary {
+  text-align: center;
+  margin-top: 25px;
+}
+
+.bill-summary button {
+  background: #00c896;
+  color: white;
+  padding: 12px 25px;
+  font-weight: 700;
+  box-shadow: 0 5px 15px rgba(0, 200, 150, 0.3);
+}
+
+.bill-summary button:hover {
+  background: #00a07f;
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 160, 127, 0.4);
+}
+
+/* Utility classes for bold headers in transactions */
+.transactions li span,
+.bill-item span {
+  font-weight: 700;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 600px) {
+  .header-right {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dashboard {
+    margin: 15px;
+  }
+  .actions {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .balance-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+}
+/* Main Container */
+.main-container {
+  margin: 30px auto;
+  width: 100%;
+  max-width: 600px;
+  min-width: 320px;
+  padding: 30px 35px;
+  background: #ffffff;
+  border-radius: 25px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Heading */
+.main-container h2 {
+  text-align: center;
+  color: #006666;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+/* Form Styles */
+#depositForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#depositForm label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+#depositForm input {
+  margin-top: 8px;
+  padding: 12px 15px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: border 0.3s, box-shadow 0.3s;
+}
+
+#depositForm input:focus {
+  border-color: #00c896;
+  box-shadow: 0 0 8px rgba(0, 200, 150, 0.3);
+  outline: none;
+}
+
+/* Deposit Button */
+#depositForm button {
+  background: #00c896;
+  color: white;
+  padding: 12px 25px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(0, 200, 150, 0.3);
+  transition: all 0.3s ease-in-out;
+}
+
+#depositForm button:hover {
+  background: #007d66;
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 150, 120, 0.4);
+}
+
+/* Current Balance */
+.current-balance {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #006666;
+}
+
+.current-balance span {
+  color: #00c896;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .main-container {
+    padding: 25px 20px;
+  }
+
+  #depositForm input {
+    padding: 10px 12px;
+  }
+
+  #depositForm button {
+    padding: 10px 15px;
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deposit - Fintech App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="main-container">
+      <h2>Deposit Money</h2>
+      <form id="depositForm">
+        <label>
+          Enter Amount (MUR):
+          <input type="number" id="amount" required />
+        </label>
+        <br />
+        <label>
+          Title:
+          <input type="text" id="title" placeholder="Deposit" required />
+        </label>
+        <br />
+        <label>
+          Status:
+          <input type="text" id="status" placeholder="Received" required />
+        </label>
+        <br />
+        <button type="submit">Deposit</button>
+      </form>
+
+      <p>Current Balance: <span id="currentBalance">MUR0</span></p>
+
+      <div class="current-balance">
+        <h3>Current Balance: MUR<span id="currentBalance">0</span></h3>
+      </div>
+    </div>
+
+    <script src="deposit.js"></script>
+  </body>
+</html>

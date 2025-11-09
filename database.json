@@ -1,0 +1,23 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "savio",
+      "password": "Savio@2003",
+      "name": "Dominique Savio M",
+      "currency": "MUR",
+      "balance": 3000,
+      "transactions": []
+    }
+  ],
+  "cards": [
+    {
+      "userId": 1,
+      "number": "2243 6652 9435 9982",
+      "exp": "05/25",
+      "name": "Dominique Savio"
+    }
+  ],
+  "transactions": [],
+  "tasks": []
+}

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Fintech App</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* small additions only, doesn't override your design */
+      .time-display {
+        font-weight: 600;
+        color: #006666;
+        background: #e8f9f4;
+        padding: 8px 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 200, 150, 0.15);
+      }
+
+      .transactions .amount.income {
+        color: #00c896;
+      }
+
+      .transactions .amount.expense {
+        color: #ff4d4d;
+      }
+
+      /* Verified Tick */
+      .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+      }
+
+      .avatar-wrapper .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+      }
+
+      .verified-tick {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: #0af;
+        color: white;
+        border-radius: 50%;
+        font-size: 14px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #fff;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="main-container">
+      <header>
+        <div class="user-info">
+          <div class="avatar-wrapper">
+            <img src="./profile/savio.jpg" class="avatar" alt="User" />
+            <span class="verified-tick">&#10004;</span>
+          </div>
+          <div>
+            <p class="greeting" id="greetingText">Good morning,</p>
+            <h2 id="userName">Dominique Savio M</h2>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="time-display" id="timeDisplay">--:--</div>
+          <div class="currency">MUR</div>
+          <button id="logoutBtn" class="logout">Logout</button>
+        </div>
+      </header>
+
+      <section class="balance-section">
+        <div class="balance-card">
+          <div class="card-details">
+            <h1 id="balance">Loading balance...</h1>
+            <p>**** 9877</p>
+          </div>
+          <div class="card-logo">VISA</div>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button onclick="window.location.href='cards'">My Cards</button>
+        <button onclick="window.location.href='deposit'">Deposit</button>
+        <button onclick="window.location.href='bills'">Bills</button>
+      </section>
+
+      <section class="transactions">
+        <h3>Transaction History</h3>
+        <ul id="transactionsList"></ul>
+      </section>
+    </div>
+
+    <script>
+      const userId = 1; // match database.json user id
+
+      // ✅ Greeting
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        const greetingText = document.getElementById("greetingText");
+        if (hour < 12) greetingText.textContent = "Good morning,";
+        else if (hour < 18) greetingText.textContent = "Good afternoon,";
+        else greetingText.textContent = "Good evening,";
+      }
+
+      // ✅ Time display
+      function updateTime() {
+        const now = new Date();
+        const options = { hour: "2-digit", minute: "2-digit" };
+        document.getElementById("timeDisplay").textContent =
+          now.toLocaleTimeString([], options);
+      }
+      setInterval(updateTime, 1000);
+      updateTime();
+
+      // ✅ Fetch live balance
+      async function loadBalance() {
+        const balanceEl = document.getElementById("balance");
+        try {
+          const res = await fetch(`/api/balance/${userId}`);
+          if (!res.ok) throw new Error("Failed to load balance");
+          const data = await res.json();
+          balanceEl.textContent = `MUR${parseFloat(data.balance).toLocaleString(
+            undefined,
+            {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }
+          )}`;
+        } catch (err) {
+          balanceEl.textContent = "Failed to load balance";
+        }
+      }
+
+      // ✅ Fetch transactions
+      async function loadTransactions() {
+        const list = document.getElementById("transactionsList");
+        list.innerHTML = "<li>Loading transactions...</li>";
+
+        try {
+          const res = await fetch(`/api/transactions/${userId}`);
+          if (!res.ok) throw new Error("Failed to load transactions");
+          const data = await res.json();
+
+          list.innerHTML = "";
+
+          if (!data.transactions || data.transactions.length === 0) {
+            list.innerHTML = "<li>No transactions found.</li>";
+            return;
+          }
+
+          data.transactions.forEach((t) => {
+            const li = document.createElement("li");
+            const amountClass = t.amount >= 0 ? "income" : "expense";
+            li.innerHTML = `
+              <span>${t.title || "Transaction"}</span>
+              <span class="amount ${amountClass}">
+                ${t.amount >= 0 ? "+" : "-"}MUR${Math.abs(
+              t.amount
+            ).toLocaleString()}
+              </span>
+            `;
+            list.appendChild(li);
+          });
+        } catch (err) {
+          list.innerHTML = `<li>Error: ${err.message}</li>`;
+        }
+      }
+
+      // ✅ Logout
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await fetch("/api/logout");
+          window.location.href = "login.html";
+        });
+
+      // ✅ Initialize dashboard
+      updateGreeting();
+      loadBalance();
+      loadTransactions();
+    </script>
+  </body>
+</html>

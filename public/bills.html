@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bill Details & Tasks</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f7f9;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        background: #006666;
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      header h2 {
+        color: white;
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      header .logout {
+        background: #ff4d4d;
+        border: none;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      header .logout:hover {
+        background: #e60000;
+      }
+
+      section {
+        padding: 20px;
+        max-width: 700px;
+        margin: auto;
+      }
+
+      .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #006666;
+        margin-bottom: 10px;
+      }
+
+      .bill-item,
+      .task-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .bill-item:hover,
+      .task-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .task-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      .task-title {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+
+      .task-meta {
+        font-size: 0.85rem;
+        color: #666;
+        display: none; /* hidden by default for toggle */
+      }
+
+      .bill-item span,
+      .task-item span {
+        margin-right: 10px;
+      }
+
+      .bill-item button,
+      .task-item button {
+        background: #ff4d4d;
+        border: none;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .bill-item button:hover,
+      .task-item button:hover {
+        background: #e60000;
+      }
+
+      .bill-summary,
+      .tasks-summary {
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .bill-summary button,
+      .tasks-summary button {
+        background: #00c896;
+        color: white;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .bill-summary button:hover,
+      .tasks-summary button:hover {
+        background: #009d79;
+        transform: scale(1.05);
+      }
+
+      /* Modal */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .modal-content {
+        background: #fff;
+        padding: 22px;
+        width: 350px;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        animation: fadeIn 0.25s ease;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+
+      .cancel {
+        background: #ccc !important;
+        color: #333 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bills-page">
+      <header>
+        <h2>Bill & Task Manager</h2>
+        <button id="logoutBtn" class="logout">Logout</button>
+      </header>
+
+      <section>
+        <h3 class="section-title">Bills</h3>
+        <div id="billItems" class="bill-items"></div>
+        <div class="bill-summary">
+          <p>Total: <span id="billTotal">MUR0.00</span></p>
+          <button id="confirmBtn">Confirm Payment</button>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="section-title">Tasks</h3>
+        <div id="taskItems" class="bill-items"></div>
+        <div class="tasks-summary">
+          <button id="addTaskBtn">Add New Task</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal -->
+    <div id="taskModal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Add New Task</h3>
+
+        <label>Title</label>
+        <input type="text" id="taskTitle" />
+
+        <label>Description</label>
+        <textarea id="taskDescription"></textarea>
+
+        <label>Subtasks (comma separated)</label>
+        <input type="text" id="taskSubtasks" />
+
+        <div class="modal-actions">
+          <button id="saveTaskBtn">Save Task</button>
+          <button id="closeModalBtn" class="cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let userId = null;
+
+      async function loadUser() {
+        const res = await fetch("/api/dashboard");
+        const data = await res.json();
+        userId = data.user.id;
+      }
+
+      async function loadBills() {
+        const res = await fetch("/api/dashboard");
+        const data = await res.json();
+        const user = data.user;
+        const transactions = data.transactions.filter(
+          (t) => t.userId === user.id
+        );
+        const billItems = document.getElementById("billItems");
+        billItems.innerHTML = "";
+        let total = 0;
+
+        transactions.forEach((t, index) => {
+          const div = document.createElement("div");
+          div.className = "bill-item";
+          div.innerHTML = `
+          <span>${t.title || t.desc}</span>
+          <span>${t.amount < 0 ? "-" : ""} MUR${Math.abs(t.amount)}</span>
+          <button data-index="${index}">Delete</button>
+        `;
+          billItems.appendChild(div);
+
+          div.querySelector("button").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (!confirm(`Delete "${t.title || t.desc}"?`)) return;
+            const delRes = await fetch(`/api/transaction/${index}`, {
+              method: "DELETE",
+            });
+            if (delRes.ok) loadBills();
+          });
+
+          total += t.amount;
+        });
+
+        document.getElementById("billTotal").textContent = `MUR${total.toFixed(
+          2
+        )}`;
+      }
+
+      async function loadTasks() {
+        const res = await fetch(`/api/tasks/${userId}`);
+        const data = await res.json();
+        const tasksContainer = document.getElementById("taskItems");
+        tasksContainer.innerHTML = "";
+
+        data.tasks.forEach((task) => {
+          const div = document.createElement("div");
+          div.className = "task-item";
+          div.innerHTML = `
+          <div class="task-content">
+            <span class="task-title">${task.title}</span>
+            <span class="task-meta">${task.description || ""}</span>
+            <span class="task-meta">${new Date(
+              task.date
+            ).toLocaleString()}</span>
+          </div>
+          <button data-id="${task.id}">Delete</button>
+        `;
+
+          // Toggle description/date on click
+          div.querySelector(".task-title").addEventListener("click", (e) => {
+            const meta = div.querySelectorAll(".task-meta");
+            meta.forEach(
+              (m) =>
+                (m.style.display =
+                  m.style.display === "none" ? "block" : "none")
+            );
+          });
+
+          // Delete task
+          div.querySelector("button").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (!confirm("Delete this task?")) return;
+            const delRes = await fetch(`/api/tasks/${task.id}`, {
+              method: "DELETE",
+            });
+            if (delRes.ok) loadTasks();
+          });
+
+          tasksContainer.appendChild(div);
+        });
+      }
+
+      const modal = document.getElementById("taskModal");
+      const saveBtn = document.getElementById("saveTaskBtn");
+      const closeBtn = document.getElementById("closeModalBtn");
+
+      document.getElementById("addTaskBtn").addEventListener("click", () => {
+        modal.classList.remove("hidden");
+      });
+
+      closeBtn.addEventListener("click", () => {
+        modal.classList.add("hidden");
+      });
+
+      saveBtn.addEventListener("click", async () => {
+        const title = document.getElementById("taskTitle").value.trim();
+        const description = document
+          .getElementById("taskDescription")
+          .value.trim();
+        const subtasks = document
+          .getElementById("taskSubtasks")
+          .value.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (!title) return alert("Task title is required");
+
+        const res = await fetch(`/api/tasks/${userId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, description, subtasks }),
+        });
+
+        if (res.ok) {
+          modal.classList.add("hidden");
+          loadTasks();
+          document.getElementById("taskTitle").value = "";
+          document.getElementById("taskDescription").value = "";
+          document.getElementById("taskSubtasks").value = "";
+        }
+      });
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await fetch("/api/logout");
+          window.location.href = "login.html";
+        });
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        await loadUser();
+        loadBills();
+        loadTasks();
+      });
+    </script>
+  </body>
+</html>
